@@ -1,5 +1,16 @@
 # FILM!
 
+Приложение: https://film.duzu.cc
+
+## Запуск в Docker
+
+1. Скопируйте `.env.example` в `.env` и задайте свои пароли.
+2. Запустите проект: `docker compose up -d --build`
+3. Сайт доступен на http://localhost, pgAdmin — на http://localhost:8080.
+4. В pgAdmin подключитесь к серверу `database` и выполните по очереди файлы из `backend/test`: `prac.init.sql`, `prac.films.sql`, `prac.shedules.sql`.
+
+Выбор логгера — переменная `LOGGER` в `.env`: `dev`, `json` или `tskv`.
+
 ## Установка
 
 ### MongoDB

@@ -1,17 +1,57 @@
-version: '3.8'
-
 services:
-  pg:
-    image: postgres:16
-    container_name: postgres_container
-    environment:
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: postgres
-      POSTGRES_DB: films
+  frontend:
+    build: ./frontend
+    image: ghcr.io/ngassanov07/film-react-nest-frontend:latest
     volumes:
-      - pg-data:/var/lib/postgresql/data
+      - frontend_dist:/frontend
+    restart: on-failure
+
+  backend:
+    build: ./backend
+    image: ghcr.io/ngassanov07/film-react-nest-backend:latest
+    env_file: .env
+    depends_on:
+      database:
+        condition: service_healthy
+    restart: unless-stopped
+
+  database:
+    image: postgres:16
+    env_file: .env
+    volumes:
+      - db_data:/var/lib/postgresql/database
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      retries: 10
+    restart: unless-stopped
+  
+  pgadmin:
+    image: dpage/pgadmin4
+    env_file: .env
     ports:
-      - "5432:5432"
+      - "8080:80"
+    volumes:
+      - pgadmin_data:/var/lib/pgadmin
+    depends_on:
+      - database
+    restart: unless-stopped
+
+  nginx:
+    build: ./nginx
+    image: ghcr.io/ngassanov07/film-react-nest-nginx:latest
+    ports:
+      - "80:80"
+    volumes:
+      - frontend_dist:/usr/share/nginx/html:ro
+    depends_on:
+      frontend:
+        condition: service_completed_successfully
+      backend:
+        condition: service_started
+    restart: unless-stopped
 
 volumes:
-  pg-data:
+  frontend_dist:
+  db_data:
+  pgadmin_data:

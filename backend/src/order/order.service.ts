@@ -8,11 +8,21 @@ import {
   TicketResultDto,
 } from './dto/order.dto';
 
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const PHONE_PATTERN = /^[0-9+\-()\s]{11,25}$/;
+
 @Injectable()
 export class OrderService {
   constructor(private readonly filmsRepository: FilmsRepository) {}
 
   async create(dto: CreateOrderDto): Promise<OrderResponseDto> {
+    if (!this.isValid(dto?.email, EMAIL_PATTERN)) {
+      throw new BadRequestException('Email is invalid');
+    }
+    if (!this.isValid(dto?.phone, PHONE_PATTERN)) {
+      throw new BadRequestException('Phone is invalid');
+    }
+
     const tickets = dto?.tickets;
     if (!Array.isArray(tickets) || tickets.length === 0) {
       throw new BadRequestException('Order must contain at least one ticket');
@@ -86,5 +96,9 @@ export class OrderService {
     }
 
     return { total: items.length, items };
+  }
+
+  private isValid(value: unknown, pattern: RegExp): boolean {
+    return typeof value === 'string' && pattern.test(value.trim());
   }
 }
